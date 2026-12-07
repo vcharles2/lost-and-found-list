@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Lost and Found for Students</title>
+        <!-- Linking CSS -->
+        <link rel="stylesheet" href="styles.css">
+    </head>
+    <body>
+        <div class="app-container">
+            <header class="app-header">
+                <h1>Campus Lost &amp; Found</h1>
+                <p>Report missing belongings, post found items, and search active campus reports.</p>
+            </header>
+
+            <!-- Form for submitting lost or found items -->
+            <form id="lostItemForm" class="card form-card" novalidate>
+                <div class="form-row">
+                    <div class="form-group status-group">
+                        <label for="categoryInput">Status</label>
+                        <select id="categoryInput" aria-label="Item Status">
+                            <option value="Lost">Lost</option>
+                            <option value="Found">Found</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group name-group">
+                        <label for="itemInput">Item Name</label>
+                        <input type="text" id="itemInput" placeholder="e.g., Calculus Textbook, Hydroflask, Keys" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="descriptionInput">Description <span class="optional">(Optional)</span></label>
+                    <textarea id="descriptionInput" rows="2" placeholder="Color, brand, course name, or distinguishing details..."></textarea>
+                </div>
+
+                <div id="errorMessage" class="error-message" role="alert"></div>
+                <button type="submit" class="add-btn">Submit Report</button>
+            </form>
+
+            <!-- Search and Filter Controls -->
+            <section class="list-section">
+                <div class="filter-controls">
+                    <input type="text" id="searchInput" placeholder="Search by item name or description..." autocomplete="off">
+                    <select id="categoryFilter" aria-label="Filter by Status">
+                        <option value="All">All Items</option>
+                        <option value="Lost">Lost Only</option>
+                        <option value="Found">Found Only</option>
+                    </select>
+                    <button type="button" id="clearFiltersBtn" class="clear-btn">Clear Filters</button>
+                </div>
+
+                <div id="itemCount" class="item-count"></div>
+
+                <!-- List to display items -->
+                <ul id="lostItemsList"></ul>
+                <div id="emptyMessage" class="empty-state">No lost items reported yet.</div>
+            </section>
+        </div>
+
+        <!-- Linking JavaScript -->
+        <script src="itemService.js"></script>
+        <script src="script.js"></script>
+    </body>
+</html>
