@@ -11,6 +11,8 @@ const errorMessage = document.getElementById('errorMessage');
 
 const searchInput = document.getElementById('searchInput');
 const categoryFilter = document.getElementById('categoryFilter');
+const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+const itemCount = document.getElementById('itemCount');
 const itemList = document.getElementById('lostItemsList');
 const emptyMessage = document.getElementById('emptyMessage');
 
@@ -36,22 +38,38 @@ itemForm.addEventListener('submit', (e) => {
     }
 });
 
-// Live search and category filter listeners
+// Live search, category filter, and Clear Filters listeners
 searchInput.addEventListener('input', renderItems);
 categoryFilter.addEventListener('change', renderItems);
 
-// Delete item function
-function deleteItem(id) {
+clearFiltersBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    categoryFilter.value = 'All';
+    renderItems();
+});
+
+// Delete item with confirmation prompt
+function deleteItem(id, name) {
+    const confirmed = window.confirm(`Are you sure you want to delete "${name}"?`);
+    if (!confirmed) return;
+
     itemService.deleteItem(id);
     renderItems();
 }
 
 // Render items function
 function renderItems() {
-    itemList.innerHTML = '';
+    itemList.innerHTML = ''; // Clear the current list
 
     const allItems = itemService.getItems();
     const filteredItems = itemService.filterItems(searchInput.value, categoryFilter.value);
+
+    // Update live item counter
+    if (allItems.length === 0) {
+        itemCount.textContent = '';
+    } else {
+        itemCount.textContent = `Showing ${filteredItems.length} of ${allItems.length} reported item(s)`;
+    }
 
     if (filteredItems.length === 0) {
         emptyMessage.textContent = allItems.length === 0
@@ -66,6 +84,7 @@ function renderItems() {
     filteredItems.forEach(item => {
         const li = document.createElement('li');
 
+        // Left side: Category badge, item name, description, and reported date
         const detailsDiv = document.createElement('div');
         detailsDiv.className = 'item-details';
 
@@ -91,10 +110,18 @@ function renderItems() {
             detailsDiv.appendChild(descSpan);
         }
 
+        if (item.dateReported) {
+            const metaSpan = document.createElement('span');
+            metaSpan.className = 'item-meta';
+            metaSpan.textContent = `Reported: ${item.dateReported}`;
+            detailsDiv.appendChild(metaSpan);
+        }
+
+        // Right side: Delete button
         const deleteButton = document.createElement('button');
         deleteButton.textContent = 'Delete';
         deleteButton.className = 'delete-button';
-        deleteButton.onclick = () => deleteItem(item.id);
+        deleteButton.onclick = () => deleteItem(item.id, item.name);
 
         li.appendChild(detailsDiv);
         li.appendChild(deleteButton);

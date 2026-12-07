@@ -31,11 +31,18 @@ class ItemService {
         }
 
         const validCategory = category === 'Found' ? 'Found' : 'Lost';
+        const formattedDate = new Date().toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+        });
+
         const newItem = {
-            id: Date.now(),
+            id: Date.now(), // Unique ID based on timestamp
             name: cleanName,
             category: validCategory,
-            description: (description || '').trim()
+            description: (description || '').trim(),
+            dateReported: formattedDate
         };
 
         const items = this.storage.getAll();
@@ -56,6 +63,7 @@ class ItemService {
         const query = searchQuery.trim().toLowerCase();
 
         return items.filter(item => {
+            // Default to 'Lost' if an older Sprint 1 item has no category property
             const itemCategory = item.category || 'Lost';
             const matchesCategory = categoryFilter === 'All' || itemCategory === categoryFilter;
 
@@ -68,7 +76,7 @@ class ItemService {
     }
 }
 
-// Export for Node.js automated tests while working normally in browser <script> tags
+// Makes classes importable in Node.js tests while working normally in browser <script> tags
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = { ItemService, LocalStorageRepository };
 }
